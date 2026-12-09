@@ -43,12 +43,51 @@ class MailerService
             return new Mailer($transport);
         }
 
+        $transportConfiguration = $this->mailerConfiguration['transport'] ?? null;
+        if (is_array($transportConfiguration)) {
+            // same as Transport::fromDsn(), but with a Dsn object instead of a string
+            $transportFactory = new Transport(iterator_to_array(Transport::getDefaultFactories()));
+            return new Mailer($transportFactory->fromDsnObject($this->createDsnFromTransportConfiguration($transportConfiguration)));
+        }
+
         // throw exception when dsn is not set
         if (!isset($this->mailerConfiguration['dsn'])) {
             throw new InvalidMailerConfigurationException('No DSN configured for Neos.SymfonyMailer', 1739540476);
         }
 
         return new Mailer(Transport::fromDsn($this->mailerConfiguration['dsn']));
+    }
+
+    /**
+     * Creates a DSN object from the structured "transport" setting. User and password are used as they are,
+     * so unlike in a DSN string they must not be URL-encoded.
+     *
+     * Empty values count as "not set": an unset environment variable in "%env:...%" becomes an empty string,
+     * and an empty user would otherwise still enable authentication.
+     *
+     * @param array{scheme?: string, host?: string, port?: int|string|null, user?: string|null, password?: string|null, options?: array<string, mixed>|null} $configuration
+     * @throws InvalidMailerConfigurationException
+     */
+    public function createDsnFromTransportConfiguration(array $configuration): Transport\Dsn
+    {
+        $scheme = (string)($configuration['scheme'] ?? '');
+        $host = (string)($configuration['host'] ?? '');
+        if ($scheme === '' || $host === '') {
+            throw new InvalidMailerConfigurationException('Neos.SymfonyMailer.mailer.transport needs at least "scheme" and "host"', 1796820782);
+        }
+
+        $user = (string)($configuration['user'] ?? '');
+        $password = (string)($configuration['password'] ?? '');
+        $port = (string)($configuration['port'] ?? '');
+
+        return new Transport\Dsn(
+            scheme: $scheme,
+            host: $host,
+            user: $user !== '' ? $user : null,
+            password: $password !== '' ? $password : null,
+            port: $port !== '' ? (int)$port : null,
+            options: $configuration['options'] ?? [],
+        );
     }
 
     /**

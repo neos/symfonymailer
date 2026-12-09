@@ -2,3 +2,13 @@ Neos:
   SymfonyMailer:
     mailer:
       dsn: 'native://default'
+      # Alternative to "dsn" with plain values: user and password must not be URL-encoded. Wins over "dsn" when set.
+      # transport:
+      #   scheme: smtp
+      #   host: smtp.example.com
+      #   port: 465
+      #   user: 'me@example.com'
+      #   password: 'p@ss:word'
+      #   options:
+      #     local_domain: example.com
+      transport: ~

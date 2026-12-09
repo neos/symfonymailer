@@ -26,12 +26,37 @@ Neos:
       dsn: 'smtp://localhost'
 ```
 
-The `dsn` parameter is the only required parameter. It should be a valid DSN string for the Symfony/Mailer package.
+The `dsn` parameter should be a valid DSN string for the Symfony/Mailer package (or use `transport`, see below).
 If you migrate from Swiftmailer, you can use the following command to generate the DSN:
 
 ```bash
 ./flow symfonymailer:migrate:generatedsnfromswiftmailer
 ```
+
+### Transport without a DSN string
+
+A DSN is a URL, so a user or password with special characters (`@`, `:`, `/`, `#`, `?`, `%`, `+`, ...) has to be
+URL-encoded in it. To use the plain values instead, for example straight from environment variables, configure the
+`transport` setting:
+
+```yaml
+Neos:
+  SymfonyMailer:
+    mailer:
+      transport:
+        scheme: smtp
+        host: '%env:SMTP_HOST%'
+        port: '%env:SMTP_PORT%'
+        user: '%env:SMTP_USER%'          # e.g. me@example.com, not me%40example.com
+        password: '%env:SMTP_PASSWORD%'
+        options:
+          local_domain: example.com
+```
+
+`scheme` and `host` are required. `port`, `user`, `password` and `options` are optional; empty values count as not
+set. `options` are the same as the query parameters of a DSN (`local_domain`, `verify_peer`, ...).
+
+When `transport` is set, it wins over `dsn`. Set it to `~` to use `dsn` again, e.g. in a sub-context.
 
 Usage
 -----
