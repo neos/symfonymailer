@@ -7,12 +7,26 @@
     ],
     "require": {
         "php": "^8.2",
-        "neos/flow": "^8.0 || ^9.0 || dev-master",
-        "symfony/mailer": "^v7.2.0"
+        "neos/flow": "^8.0 || ^9.0",
+        "symfony/mailer": "^v7.4",
+        "symfony/http-client": "^7.4"
     },
     "autoload": {
         "psr-4": {
             "Neos\\SymfonyMailer\\": "Classes"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Neos\\SymfonyMailer\\Tests\\": "Tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit"
+    },
+    "config": {
+        "allow-plugins": {
+            "neos/composer-plugin": true
         }
     }
 }

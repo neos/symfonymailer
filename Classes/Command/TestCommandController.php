@@ -18,7 +18,8 @@ use Symfony\Component\Yaml\Yaml;
 use Neos\Flow\Cli\CommandController;
 use Neos\Flow\Cli\Exception\StopCommandException;
 use Neos\SymfonyMailer\Exception\InvalidMailerConfigurationException;
-use Neos\SymfonyMailer\Service\MailerService;
+use Neos\SymfonyMailer\Service\DefaultMailerService;
+use Neos\SymfonyMailer\Service\MailerServiceInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
@@ -29,7 +30,7 @@ class TestCommandController extends CommandController
 {
 
     #[Flow\Inject]
-    protected MailerService $mailerService;
+    protected MailerServiceInterface $mailerService;
 
     #[Flow\InjectConfiguration(package: "Neos.SymfonyMailer")]
     protected array $mailerConfiguration;
@@ -53,7 +54,7 @@ class TestCommandController extends CommandController
             ->to($to)
             ->subject($subject);
 
-        if ($contentType === MailerService::FORMAT_HTML) {
+        if ($contentType === DefaultMailerService::FORMAT_HTML) {
             $email->html($body);
         } else {
             $email->text($body);

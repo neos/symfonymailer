@@ -15,17 +15,16 @@ namespace Neos\SymfonyMailer\Command;
 
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Cli\CommandController;
+use Neos\SymfonyMailer\Service\SwiftmailerMigrator;
 use Symfony\Component\Yaml\Yaml;
-use Neos\SymfonyMailer\Service\MailerService;
 
 /**
  * A command controller for migrating from SwiftMailer to Symfony Mailer
  */
 class MigrateCommandController extends CommandController
 {
-
     #[Flow\Inject]
-    protected MailerService $mailerService;
+    protected SwiftmailerMigrator $swiftmailerMigrator;
 
 
     #[Flow\InjectConfiguration(path: "transport", package: "Neos.SwiftMailer")]
@@ -53,7 +52,7 @@ class MigrateCommandController extends CommandController
         $transportOptions = $this->swiftMailerConfiguration['options'] ?? [];
 
         if ($transportType === 'Swift_SmtpTransport') {
-            $dsn = $this->mailerService->createDsnFromSMTPSwiftMailerConfiguration($transportOptions);
+            $dsn = $this->swiftmailerMigrator->createDsnFromSMTPSwiftMailerConfiguration($transportOptions);
         } else {
             $this->outputLine('<error>Unsupported SymfonyMailer transport type. Nothing to migrate.</error>');
             $this->quit(1);

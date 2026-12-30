@@ -27,6 +27,19 @@ Neos:
 ```
 
 The `dsn` parameter is the only required parameter. It should be a valid DSN string for the Symfony/Mailer package.
+Transports that require an HTTP client (e.g. Microsoft Graph API) can enable one with the optional `transport.createHttpClient` setting:
+
+```yaml
+Neos:
+  SymfonyMailer:
+    mailer:
+      dsn: 'microsoftgraph+api://...'
+      transport:
+        createHttpClient: true
+```
+
+The HTTP client is disabled by default.
+
 If you migrate from Swiftmailer, you can use the following command to generate the DSN:
 
 ```bash
@@ -50,7 +63,7 @@ If you use the `LoggingTransport` or `MboxTransport` from SwiftMailer, there is 
 **Basic Example**
 ```php
 #[Flow\Inject]
-protected MailerService $mailerService;
+protected MailerServiceInterface $mailerService;
 
 public function sendEmail(string $from, string $to, string $subject, string $body): void
 {
