@@ -2,3 +2,5 @@ Neos:
   SymfonyMailer:
     mailer:
       dsn: 'native://default'
+      transport:
+        createHttpClient: false

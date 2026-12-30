@@ -1,0 +1,2 @@
+Neos\SymfonyMailer\Service\MailerServiceInterface:
+  className: Neos\SymfonyMailer\Service\DefaultMailerService
